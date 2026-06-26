@@ -1,0 +1,13 @@
+routes:
+  - path: /auth
+    target: http://auth-service:4001
+    public: true
+
+  - path: /core
+    target: http://core-service:4002
+
+  - path: /platform
+    target: http://platform-service:4003
+
+  - path: /support
+    target: http://support-service:4004

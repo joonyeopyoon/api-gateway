@@ -1,0 +1,64 @@
+services:
+
+  api-gateway:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      JWT_SECRET: eco2-local-dev-secret
+    volumes:
+      - ./config:/app/config
+    depends_on:
+      - auth-service
+      - core-service
+      - platform-service
+      - support-service
+
+  auth-service:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./services/auth-service:/app
+    command: node index.js
+    environment:
+      SERVICE_NAME: auth-service
+      PORT: 4001
+    expose:
+      - "4001"
+
+  core-service:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./services/core-service:/app
+    command: node index.js
+    environment:
+      SERVICE_NAME: core-service
+      PORT: 4002
+    expose:
+      - "4002"
+
+  platform-service:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./services/platform-service:/app
+    command: node index.js
+    environment:
+      SERVICE_NAME: platform-service
+      PORT: 4003
+    expose:
+      - "4003"
+
+  support-service:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./services/support-service:/app
+    command: node index.js
+    environment:
+      SERVICE_NAME: support-service
+      PORT: 4004
+    expose:
+      - "4004"

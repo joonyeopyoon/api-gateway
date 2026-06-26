@@ -1,0 +1,1345 @@
+<title>ECO2 API Gateway — 데모 가이드</title>
+<meta name="description" content="API Gateway 아키텍트 데모용 테스트 시나리오 및 발표 큐시트">
+
+<style>
+  :root {
+    --ground: #EFF1F5;
+    --surface: #FFFFFF;
+    --border: #DDE1EC;
+    --border-light: #EDF0F7;
+
+    --text-primary: #16181D;
+    --text-secondary: #626880;
+    --text-tertiary: #9299AD;
+
+    --accent: #1D4ED8;
+    --accent-dim: #EEF2FF;
+
+    /* scenario category accents */
+    --cat-routing-border: #1D4ED8;
+    --cat-routing-badge-bg: #EEF2FF;
+    --cat-routing-badge-text: #1E40AF;
+
+    --cat-auth-border: #6D28D9;
+    --cat-auth-badge-bg: #F5F3FF;
+    --cat-auth-badge-text: #5B21B6;
+
+    --cat-observe-border: #0E7490;
+    --cat-observe-badge-bg: #ECFEFF;
+    --cat-observe-badge-text: #0E7490;
+
+    --cat-error-border: #C2410C;
+    --cat-error-badge-bg: #FFF7ED;
+    --cat-error-badge-text: #9A3412;
+
+    --cat-health-border: #15803D;
+    --cat-health-badge-bg: #F0FDF4;
+    --cat-health-badge-text: #166534;
+
+    --cat-config-border: #4338CA;
+    --cat-config-badge-bg: #EEF2FF;
+    --cat-config-badge-text: #3730A3;
+
+    /* semantic */
+    --ok: #16A34A;
+    --ok-bg: #F0FDF4;
+    --ok-border: #BBF7D0;
+    --fail: #DC2626;
+    --fail-bg: #FEF2F2;
+    --fail-border: #FECACA;
+    --info: #0369A1;
+    --info-bg: #F0F9FF;
+    --info-border: #BAE6FD;
+
+    /* code / terminal */
+    --term-bg: #0E1116;
+    --term-text: #CDD5E0;
+    --term-prompt: #4B5563;
+    --term-bar: rgba(255,255,255,0.05);
+
+    /* typography */
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --display: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, "Cascadia Code", "Consolas", monospace;
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ground);
+    color: var(--text-primary);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  /* ── Top Nav ── */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.92);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .topbar-inner::-webkit-scrollbar { display: none; }
+
+  .topbar-logo {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
+    letter-spacing: 0.01em;
+  }
+
+  .topbar-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .nav-pills {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .nav-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.12s, color 0.12s;
+    border: 1px solid transparent;
+    letter-spacing: -0.01em;
+  }
+  .nav-pill:hover {
+    background: var(--ground);
+    color: var(--text-primary);
+    border-color: var(--border);
+  }
+  .nav-pill .pill-n {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.55;
+  }
+
+  /* ── Page ── */
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ── Header ── */
+  .hdr {
+    padding: 52px 0 36px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+  }
+  .hdr-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .hdr-title {
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+    color: var(--text-primary);
+    text-wrap: balance;
+    margin: 0 0 16px;
+  }
+  .hdr-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .hdr-meta-item {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .hdr-meta-item strong { color: var(--text-primary); font-weight: 500; }
+
+  /* ── Pre-flight ── */
+  .preflight {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 36px;
+  }
+
+  .preflight-head {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .preflight-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  @media (max-width: 580px) {
+    .preflight-body { grid-template-columns: 1fr; }
+  }
+
+  .preflight-col {
+    padding: 20px;
+  }
+
+  .preflight-col + .preflight-col {
+    border-left: 1px solid var(--border-light);
+  }
+
+  @media (max-width: 580px) {
+    .preflight-col + .preflight-col {
+      border-left: none;
+      border-top: 1px solid var(--border-light);
+    }
+  }
+
+  .preflight-col h4 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin: 0 0 14px;
+  }
+
+  .svc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .svc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: var(--ground);
+    border-radius: var(--radius-sm);
+  }
+
+  .svc-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .svc-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+  }
+  .svc-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 1px 6px;
+    border-radius: 10px;
+    margin-right: 6px;
+  }
+  .svc-badge.pub {
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+
+  .startup-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .startup-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .step-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .step-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .step-text strong { color: var(--text-primary); font-weight: 500; }
+
+  .step-text code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: var(--ground);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--text-primary);
+  }
+
+  /* ── Section Label ── */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 36px 0 20px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+  .section-label::before, .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Scenario Card ── */
+  .scenario {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .scenario::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--cat-border, var(--accent));
+  }
+
+  .sc-head {
+    padding: 18px 20px 0 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .sc-badge {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--cat-badge-bg);
+    color: var(--cat-badge-text);
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  .sc-title-group { flex: 1; }
+
+  .sc-title {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    color: var(--text-primary);
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .sc-sub {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin: 3px 0 0;
+  }
+
+  .sc-body {
+    padding: 14px 20px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ── Architect Note ── */
+  .arch-note {
+    background: var(--info-bg);
+    border: 1px solid var(--info-border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+  }
+
+  .arch-note-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--info);
+    margin-bottom: 4px;
+    opacity: 0.75;
+  }
+
+  .arch-note p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--info);
+    line-height: 1.55;
+  }
+
+  /* ── Test Steps ── */
+  .test-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .test-step {
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .test-step-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--ground);
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .test-step-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    flex: 1;
+  }
+
+  .test-step-label .sub-letter {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--border);
+    color: var(--text-secondary);
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-right: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .verdict.pass { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+  .verdict.fail { background: var(--fail-bg); color: var(--fail); border: 1px solid var(--fail-border); }
+  .verdict.info { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
+
+  /* ── Terminal ── */
+  .terminal {
+    background: var(--term-bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--term-bar);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .term-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .term-dot.r { background: #FF5F57; }
+  .term-dot.y { background: #FEBC2E; }
+  .term-dot.g { background: #28C840; }
+
+  .term-file {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #4B5563;
+    margin-left: auto;
+    letter-spacing: 0.01em;
+  }
+
+  .term-copy {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: #374151;
+    cursor: pointer;
+    padding: 2px 6px;
+    border: 1px solid #1E2530;
+    border-radius: 3px;
+    transition: color 0.12s, border-color 0.12s;
+    background: transparent;
+    margin-left: 4px;
+  }
+  .term-copy:hover { color: #9CA3AF; border-color: #374151; }
+  .term-copy.copied { color: #4ADE80; border-color: #166534; }
+
+  .term-pre {
+    margin: 0;
+    padding: 14px 18px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--term-text);
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .tp  { color: #4B5563; }          /* prompt */
+  .tc  { color: #93C5FD; }          /* command name */
+  .tf  { color: #C4B5FD; }          /* flags */
+  .tu  { color: #FDE68A; }          /* URL */
+  .ts  { color: #86EFAC; }          /* string value */
+  .tk  { color: #7DD3FC; }          /* JSON key */
+  .tn  { color: #FCA5A5; }          /* number */
+  .tm  { color: #4B5563; font-style: italic; }  /* comment */
+  .tok { color: #4ADE80; }          /* ok/pass */
+  .ter { color: #F87171; }          /* error */
+  .tdm { color: #374151; }          /* dim */
+
+  /* ── Summary ── */
+  .summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-top: 36px;
+  }
+
+  .summary-title {
+    font-family: var(--display);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 20px;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+
+  .summary-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .sum-check {
+    color: var(--ok);
+    font-size: 15px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-weight: 700;
+  }
+
+  .summary-item strong {
+    display: block;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 13px;
+  }
+
+  .qa-section {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .qa-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 14px;
+  }
+
+  .qa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .qa-item {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .qa-q {
+    font-weight: 500;
+    color: var(--text-primary);
+    flex-shrink: 0;
+    width: 220px;
+  }
+
+  .qa-a { color: var(--text-secondary); }
+
+  @media (max-width: 580px) {
+    .qa-item { flex-direction: column; gap: 2px; }
+    .qa-q { width: auto; }
+  }
+
+  @media (max-width: 640px) {
+    .hdr { padding: 36px 0 24px; }
+    .hdr-title { font-size: 22px; }
+    .page { padding: 0 16px 60px; }
+    .topbar-inner { padding: 0 16px; }
+    .summary-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<!-- ── Top Navigation ── -->
+<nav class="topbar" role="navigation" aria-label="시나리오 이동">
+  <div class="topbar-inner">
+    <span class="topbar-logo">ECO2 Gateway demo</span>
+    <div class="topbar-sep" aria-hidden="true"></div>
+    <div class="nav-pills">
+      <a class="nav-pill" href="#preflight"><span class="pill-n">00</span> 시작</a>
+      <a class="nav-pill" href="#s01"><span class="pill-n">01</span> 상태</a>
+      <a class="nav-pill" href="#s02"><span class="pill-n">02</span> 라우팅</a>
+      <a class="nav-pill" href="#s03"><span class="pill-n">03</span> 인증</a>
+      <a class="nav-pill" href="#s04"><span class="pill-n">04</span> 추적</a>
+      <a class="nav-pill" href="#s05"><span class="pill-n">05</span> 에러</a>
+      <a class="nav-pill" href="#s06"><span class="pill-n">06</span> 헬스</a>
+      <a class="nav-pill" href="#s07"><span class="pill-n">07</span> 설정</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Page ── -->
+<main class="page">
+
+  <!-- Header -->
+  <header class="hdr">
+    <div class="hdr-eyebrow">아키텍트 데모 가이드</div>
+    <h1 class="hdr-title">ECO2 API Gateway<br>기능 시연 · 테스트 시나리오</h1>
+    <div class="hdr-meta">
+      <span class="hdr-meta-item"><strong>환경</strong> Docker Compose (로컬)</span>
+      <span class="hdr-meta-item"><strong>Gateway</strong> localhost:3000</span>
+      <span class="hdr-meta-item"><strong>시나리오</strong> 7개</span>
+      <span class="hdr-meta-item"><strong>예상 소요</strong> 20–25분</span>
+    </div>
+  </header>
+
+  <!-- Pre-flight -->
+  <section id="preflight" aria-labelledby="preflight-title">
+    <div class="preflight">
+      <div class="preflight-head" id="preflight-title">
+        00 &nbsp;·&nbsp; 데모 시작 전 체크리스트
+      </div>
+      <div class="preflight-body">
+        <!-- 스택 구성 -->
+        <div class="preflight-col">
+          <h4>컨테이너 구성</h4>
+          <div class="svc-list">
+            <div class="svc-row">
+              <span class="svc-name">api-gateway</span>
+              <span class="svc-tag">:3000 (외부 노출)</span>
+            </div>
+            <div class="svc-row">
+              <span class="svc-name">
+                <span class="svc-badge pub">public</span>auth-service
+              </span>
+              <span class="svc-tag">:4001 (내부)</span>
+            </div>
+            <div class="svc-row">
+              <span class="svc-name">core-service</span>
+              <span class="svc-tag">:4002 (내부)</span>
+            </div>
+            <div class="svc-row">
+              <span class="svc-name">platform-service</span>
+              <span class="svc-tag">:4003 (내부)</span>
+            </div>
+            <div class="svc-row">
+              <span class="svc-name">support-service</span>
+              <span class="svc-tag">:4004 (내부)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 시작 방법 -->
+        <div class="preflight-col">
+          <h4>시작 방법</h4>
+          <div class="startup-steps">
+            <div class="startup-step">
+              <div class="step-dot">1</div>
+              <div class="step-text">
+                프로젝트 루트에서 컨테이너 빌드 및 실행<br>
+                <code>docker compose up --build -d</code>
+              </div>
+            </div>
+            <div class="startup-step">
+              <div class="step-dot">2</div>
+              <div class="step-text">
+                모든 컨테이너가 <strong>Up</strong> 상태인지 확인<br>
+                <code>docker compose ps</code>
+              </div>
+            </div>
+            <div class="startup-step">
+              <div class="step-dot">3</div>
+              <div class="step-text">
+                <strong>자동 데모 스크립트 실행 (선택)</strong><br>
+                <code>chmod +x demo.sh &amp;&amp; ./demo.sh</code><br>
+                Enter로 시나리오를 수동으로 진행합니다
+              </div>
+            </div>
+            <div class="startup-step">
+              <div class="step-dot">4</div>
+              <div class="step-text">
+                또는 아래 각 시나리오를 직접 curl로 실행
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-label">테스트 시나리오</div>
+
+  <!-- ─────────────────────────────────────────── -->
+  <!-- S01: 서비스 상태 확인 -->
+  <!-- ─────────────────────────────────────────── -->
+  <article id="s01" class="scenario" style="--cat-border: var(--cat-routing-border); --cat-badge-bg: var(--cat-routing-badge-bg); --cat-badge-text: var(--cat-routing-badge-text);">
+    <div class="sc-head">
+      <span class="sc-badge">01 · 라우팅</span>
+      <div class="sc-title-group">
+        <h2 class="sc-title">서비스 상태 확인</h2>
+        <p class="sc-sub">Gateway 루트 엔드포인트에서 서버 정보와 라우팅 테이블을 조회합니다</p>
+      </div>
+    </div>
+    <div class="sc-body">
+      <div class="arch-note">
+        <div class="arch-note-label">아키텍트 포인트</div>
+        <p>Gateway 자체가 현재 어떤 서비스로 어떤 경로를 라우팅하는지 런타임 상태를 노출합니다. routes.yaml에 정의된 라우팅 테이블이 실시간으로 반영됩니다.</p>
+      </div>
+      <div class="test-steps">
+        <div class="test-step">
+          <div class="test-step-head">
+            <span class="test-step-label">GET /  —  인증 없이 접근 가능</span>
+            <span class="verdict pass">✓ 200 OK</span>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <span class="term-file">zsh</span>
+              <button class="term-copy" onclick="copyTerm(this)">copy</button>
+            </div>
+<pre class="term-pre"><span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-s</span> <span class="tu">http://localhost:3000</span> | python3 -m json.tool
+
+{
+    <span class="tk">"name"</span>: <span class="ts">"ECO2 API Gateway"</span>,
+    <span class="tk">"status"</span>: <span class="tok">"ok"</span>,
+    <span class="tk">"timestamp"</span>: <span class="ts">"2026-06-26T09:00:00.000Z"</span>,
+    <span class="tk">"uptime"</span>: <span class="tn">42</span>,
+    <span class="tk">"routes"</span>: [
+        { <span class="tk">"path"</span>: <span class="ts">"/auth"</span>,     <span class="tk">"target"</span>: <span class="ts">"http://auth-service:4001"</span>,     <span class="tk">"public"</span>: <span class="tok">true</span>  },
+        { <span class="tk">"path"</span>: <span class="ts">"/core"</span>,     <span class="tk">"target"</span>: <span class="ts">"http://core-service:4002"</span>,     <span class="tk">"public"</span>: <span class="ter">false</span> },
+        { <span class="tk">"path"</span>: <span class="ts">"/platform"</span>, <span class="tk">"target"</span>: <span class="ts">"http://platform-service:4003"</span>, <span class="tk">"public"</span>: <span class="ter">false</span> },
+        { <span class="tk">"path"</span>: <span class="ts">"/support"</span>,  <span class="tk">"target"</span>: <span class="ts">"http://support-service:4004"</span>,  <span class="tk">"public"</span>: <span class="ter">false</span> }
+    ]
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ─────────────────────────────────────────── -->
+  <!-- S02: 라우팅 -->
+  <!-- ─────────────────────────────────────────── -->
+  <article id="s02" class="scenario" style="--cat-border: var(--cat-routing-border); --cat-badge-bg: var(--cat-routing-badge-bg); --cat-badge-text: var(--cat-routing-badge-text);">
+    <div class="sc-head">
+      <span class="sc-badge">02 · 라우팅</span>
+      <div class="sc-title-group">
+        <h2 class="sc-title">단일 진입점 — 4개 서비스 라우팅</h2>
+        <p class="sc-sub">클라이언트는 :3000 하나만 바라보며 경로 prefix로 서비스가 결정됩니다</p>
+      </div>
+    </div>
+    <div class="sc-body">
+      <div class="arch-note">
+        <div class="arch-note-label">아키텍트 포인트</div>
+        <p>모든 하위 서비스의 포트(:4001~4004)는 내부 Docker 네트워크에만 존재합니다. 클라이언트 코드베이스 전체에서 호스트명을 하나로 통일할 수 있습니다.</p>
+      </div>
+      <div class="test-steps">
+        <div class="test-step">
+          <div class="test-step-head">
+            <span class="test-step-label">4개 서비스 순차 ping (auth는 토큰 불필요)</span>
+            <span class="verdict pass">✓ 모두 200 OK</span>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <span class="term-file">zsh</span>
+              <button class="term-copy" onclick="copyTerm(this)">copy</button>
+            </div>
+<pre class="term-pre"><span class="tm"># /auth는 public: true — 토큰 없이 통과</span>
+<span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-s</span> <span class="tu">http://localhost:3000/auth/ping</span>
+{ <span class="tk">"service"</span>: <span class="ts">"auth-service"</span>, <span class="tk">"message"</span>: <span class="ts">"pong"</span>, <span class="tk">"requestId"</span>: <span class="ts">"..."</span> }
+
+<span class="tm"># /core, /platform, /support는 JWT 필요 → 별도 토큰 생성 후 실행</span>
+<span class="tp">$</span> <span class="tc">TOKEN</span>=$(node gen-token.js user-001 dev@eco2.io '["user"]')
+
+<span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-s</span> <span class="tf">-H</span> <span class="ts">"Authorization: Bearer $TOKEN"</span> <span class="tu">http://localhost:3000/core/ping</span>
+{ <span class="tk">"service"</span>: <span class="ts">"core-service"</span>,     <span class="tk">"message"</span>: <span class="ts">"pong"</span>, <span class="tk">"requestId"</span>: <span class="ts">"..."</span> }
+
+<span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-s</span> <span class="tf">-H</span> <span class="ts">"Authorization: Bearer $TOKEN"</span> <span class="tu">http://localhost:3000/platform/ping</span>
+{ <span class="tk">"service"</span>: <span class="ts">"platform-service"</span>, <span class="tk">"message"</span>: <span class="ts">"pong"</span>, <span class="tk">"requestId"</span>: <span class="ts">"..."</span> }
+
+<span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-s</span> <span class="tf">-H</span> <span class="ts">"Authorization: Bearer $TOKEN"</span> <span class="tu">http://localhost:3000/support/ping</span>
+{ <span class="tk">"service"</span>: <span class="ts">"support-service"</span>,  <span class="tk">"message"</span>: <span class="ts">"pong"</span>, <span class="tk">"requestId"</span>: <span class="ts">"..."</span> }</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ─────────────────────────────────────────── -->
+  <!-- S03: JWT 인증 -->
+  <!-- ─────────────────────────────────────────── -->
+  <article id="s03" class="scenario" style="--cat-border: var(--cat-auth-border); --cat-badge-bg: var(--cat-auth-badge-bg); --cat-badge-text: var(--cat-auth-badge-text);">
+    <div class="sc-head">
+      <span class="sc-badge">03 · 인증</span>
+      <div class="sc-title-group">
+        <h2 class="sc-title">JWT Guard — 4가지 인증 시나리오</h2>
+        <p class="sc-sub">토큰 없음 / public 경로 / 위조 토큰 / 유효 토큰을 순서대로 시연합니다</p>
+      </div>
+    </div>
+    <div class="sc-body">
+      <div class="arch-note">
+        <div class="arch-note-label">아키텍트 포인트</div>
+        <p>로컬에서는 <code>JWT_SECRET</code> 환경변수로 서명을 검증합니다. 운영 배포 시 <code>JWKS_URI</code> 하나만 바꾸면 Keycloak JWKS 엔드포인트로 전환됩니다. 각 서비스는 인증 로직 없이 비즈니스 로직만 담당합니다.</p>
+      </div>
+      <div class="test-steps">
+
+        <div class="test-step">
+          <div class="test-step-head">
+            <span class="test-step-label"><span class="sub-letter">A</span>토큰 없이 protected 경로 접근</span>
+            <span class="verdict fail">✗ 401</span>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <button class="term-copy" onclick="copyTerm(this)">copy</button>
+            </div>
+<pre class="term-pre"><span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-s</span> <span class="tu">http://localhost:3000/core/ping</span> | python3 -m json.tool
+
+{
+    <span class="tk">"statusCode"</span>: <span class="tn">401</span>,
+    <span class="tk">"message"</span>:    <span class="ter">"Invalid or missing token"</span>,
+    <span class="tk">"path"</span>:       <span class="ts">"/core/ping"</span>,
+    <span class="tk">"requestId"</span>:  <span class="ts">"c3d4e5f6-a7b8-9012-cdef-123456789012"</span>
+}</pre>
+          </div>
+        </div>
+
+        <div class="test-step">
+          <div class="test-step-head">
+            <span class="test-step-label"><span class="sub-letter">B</span>토큰 없이 public 경로 접근 (/auth)</span>
+            <span class="verdict pass">✓ 200 OK</span>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <button class="term-copy" onclick="copyTerm(this)">copy</button>
+            </div>
+<pre class="term-pre"><span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-s</span> <span class="tu">http://localhost:3000/auth/ping</span> | python3 -m json.tool
+
+{
+    <span class="tk">"service"</span>:   <span class="ts">"auth-service"</span>,
+    <span class="tk">"message"</span>:   <span class="tok">"pong"</span>,
+    <span class="tk">"requestId"</span>: <span class="ts">"d4e5f6a7-b8c9-0123-defa-234567890123"</span>,
+    <span class="tk">"timestamp"</span>: <span class="ts">"2026-06-26T09:01:00.000Z"</span>
+}
+<span class="tm"># routes.yaml의 public: true 설정이 Guard에서 읽혀 통과</span></pre>
+          </div>
+        </div>
+
+        <div class="test-step">
+          <div class="test-step-head">
+            <span class="test-step-label"><span class="sub-letter">C</span>위조(서명 불일치) 토큰으로 접근</span>
+            <span class="verdict fail">✗ 401</span>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <button class="term-copy" onclick="copyTerm(this)">copy</button>
+            </div>
+<pre class="term-pre"><span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-s</span> <span class="tf">-H</span> <span class="ts">"Authorization: Bearer invalid.token.here"</span> \
+       <span class="tu">http://localhost:3000/core/ping</span> | python3 -m json.tool
+
+{
+    <span class="tk">"statusCode"</span>: <span class="tn">401</span>,
+    <span class="tk">"message"</span>:    <span class="ter">"Invalid or missing token"</span>,
+    <span class="tk">"path"</span>:       <span class="ts">"/core/ping"</span>,
+    <span class="tk">"requestId"</span>:  <span class="ts">"e5f6a7b8-c9d0-1234-efab-345678901234"</span>
+}</pre>
+          </div>
+        </div>
+
+        <div class="test-step">
+          <div class="test-step-head">
+            <span class="test-step-label"><span class="sub-letter">D</span>유효한 JWT로 접근 (토큰 발급 → 요청)</span>
+            <span class="verdict pass">✓ 200 OK</span>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <button class="term-copy" onclick="copyTerm(this)">copy</button>
+            </div>
+<pre class="term-pre"><span class="tm"># gen-token.js: Node.js 내장 crypto로 HS256 서명 (외부 라이브러리 불필요)</span>
+<span class="tp">$</span> <span class="tc">TOKEN</span>=$(node gen-token.js user-001 dev@eco2.io '["user"]')
+
+<span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-s</span> <span class="tf">-H</span> <span class="ts">"Authorization: Bearer $TOKEN"</span> \
+       <span class="tu">http://localhost:3000/core/ping</span> | python3 -m json.tool
+
+{
+    <span class="tk">"service"</span>:   <span class="ts">"core-service"</span>,
+    <span class="tk">"message"</span>:   <span class="tok">"pong"</span>,
+    <span class="tk">"requestId"</span>: <span class="ts">"f6a7b8c9-d0e1-2345-fabc-456789012345"</span>,
+    <span class="tk">"timestamp"</span>: <span class="ts">"2026-06-26T09:02:00.000Z"</span>
+}</pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </article>
+
+  <!-- ─────────────────────────────────────────── -->
+  <!-- S04: X-Request-ID -->
+  <!-- ─────────────────────────────────────────── -->
+  <article id="s04" class="scenario" style="--cat-border: var(--cat-observe-border); --cat-badge-bg: var(--cat-observe-badge-bg); --cat-badge-text: var(--cat-observe-badge-text);">
+    <div class="sc-head">
+      <span class="sc-badge">04 · 관찰성</span>
+      <div class="sc-title-group">
+        <h2 class="sc-title">X-Request-ID 요청 추적</h2>
+        <p class="sc-sub">헤더의 ID와 하위 서비스 응답 body의 requestId가 일치함을 확인합니다</p>
+      </div>
+    </div>
+    <div class="sc-body">
+      <div class="arch-note">
+        <div class="arch-note-label">아키텍트 포인트</div>
+        <p>Gateway의 RequestIdMiddleware가 UUID v4를 생성하고, 하위 서비스에 <code>X-Request-ID</code> 헤더로 전달합니다. 로그 수집기(CloudWatch, Datadog 등)에서 이 ID로 요청의 전체 흐름을 추적할 수 있습니다.</p>
+      </div>
+      <div class="test-steps">
+        <div class="test-step">
+          <div class="test-step-head">
+            <span class="test-step-label">응답 헤더 + body 모두 동일한 UUID 포함</span>
+            <span class="verdict pass">✓ ID 일치</span>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <button class="term-copy" onclick="copyTerm(this)">copy</button>
+            </div>
+<pre class="term-pre"><span class="tm"># -i 플래그로 헤더까지 출력</span>
+<span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-si</span> <span class="tu">http://localhost:3000/auth/ping</span>
+
+HTTP/1.1 200 OK
+<span class="tok">x-request-id: a1b2c3d4-e5f6-7890-abcd-ef1234567890</span>   <span class="tm">← Gateway가 생성</span>
+content-type: application/json; charset=utf-8
+
+{
+    <span class="tk">"service"</span>:   <span class="ts">"auth-service"</span>,
+    <span class="tk">"message"</span>:   <span class="ts">"pong"</span>,
+    <span class="tk">"requestId"</span>: <span class="ts"><span class="tok">"a1b2c3d4-e5f6-7890-abcd-ef1234567890"</span></span>,  <span class="tm">← 하위 서비스로 전파</span>
+    <span class="tk">"timestamp"</span>: <span class="ts">"2026-06-26T09:03:00.000Z"</span>
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ─────────────────────────────────────────── -->
+  <!-- S05: 에러 처리 -->
+  <!-- ─────────────────────────────────────────── -->
+  <article id="s05" class="scenario" style="--cat-border: var(--cat-error-border); --cat-badge-bg: var(--cat-error-badge-bg); --cat-badge-text: var(--cat-error-badge-text);">
+    <div class="sc-head">
+      <span class="sc-badge">05 · 에러 처리</span>
+      <div class="sc-title-group">
+        <h2 class="sc-title">통일된 에러 응답 구조</h2>
+        <p class="sc-sub">404 / 401(만료) 등 어떤 에러도 동일한 JSON 스키마로 응답합니다</p>
+      </div>
+    </div>
+    <div class="sc-body">
+      <div class="arch-note">
+        <div class="arch-note-label">아키텍트 포인트</div>
+        <p>HttpExceptionFilter가 모든 예외를 <code>{ statusCode, message, path, requestId }</code> 구조로 통일합니다. 클라이언트는 에러 파싱 로직을 하나만 작성하면 됩니다.</p>
+      </div>
+      <div class="test-steps">
+
+        <div class="test-step">
+          <div class="test-step-head">
+            <span class="test-step-label"><span class="sub-letter">A</span>존재하지 않는 경로 요청</span>
+            <span class="verdict fail">✗ 404</span>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <button class="term-copy" onclick="copyTerm(this)">copy</button>
+            </div>
+<pre class="term-pre"><span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-s</span> <span class="tf">-H</span> <span class="ts">"Authorization: Bearer $TOKEN"</span> \
+       <span class="tu">http://localhost:3000/unknown/endpoint</span> | python3 -m json.tool
+
+{
+    <span class="tk">"statusCode"</span>: <span class="tn">404</span>,
+    <span class="tk">"message"</span>:    <span class="ter">"Route not found"</span>,
+    <span class="tk">"path"</span>:       <span class="ts">"/unknown/endpoint"</span>,
+    <span class="tk">"requestId"</span>:  <span class="ts">"b2c3d4e5-f6a7-8901-bcde-f12345678901"</span>
+}</pre>
+          </div>
+        </div>
+
+        <div class="test-step">
+          <div class="test-step-head">
+            <span class="test-step-label"><span class="sub-letter">B</span>만료된 토큰으로 접근 (exp를 -1초로 설정)</span>
+            <span class="verdict fail">✗ 401</span>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <button class="term-copy" onclick="copyTerm(this)">copy</button>
+            </div>
+<pre class="term-pre"><span class="tm"># 만료 기간을 -1초로 설정 → 즉시 만료된 토큰</span>
+<span class="tp">$</span> <span class="tc">EXPIRED</span>=$(node gen-token.js user-001 dev@eco2.io '["user"]' -1)
+
+<span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-s</span> <span class="tf">-H</span> <span class="ts">"Authorization: Bearer $EXPIRED"</span> \
+       <span class="tu">http://localhost:3000/core/ping</span> | python3 -m json.tool
+
+{
+    <span class="tk">"statusCode"</span>: <span class="tn">401</span>,
+    <span class="tk">"message"</span>:    <span class="ter">"Invalid or missing token"</span>,
+    <span class="tk">"path"</span>:       <span class="ts">"/core/ping"</span>,
+    <span class="tk">"requestId"</span>:  <span class="ts">"c3d4e5f6-a7b8-9012-cdef-123456789012"</span>
+}</pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </article>
+
+  <!-- ─────────────────────────────────────────── -->
+  <!-- S06: 헬스체크 -->
+  <!-- ─────────────────────────────────────────── -->
+  <article id="s06" class="scenario" style="--cat-border: var(--cat-health-border); --cat-badge-bg: var(--cat-health-badge-bg); --cat-badge-text: var(--cat-health-badge-text);">
+    <div class="sc-head">
+      <span class="sc-badge">06 · 인프라</span>
+      <div class="sc-title-group">
+        <h2 class="sc-title">EKS Probe 엔드포인트</h2>
+        <p class="sc-sub">Kubernetes가 자동으로 호출하는 Liveness / Readiness 엔드포인트를 시연합니다</p>
+      </div>
+    </div>
+    <div class="sc-body">
+      <div class="arch-note">
+        <div class="arch-note-label">아키텍트 포인트</div>
+        <p>두 엔드포인트 모두 인증 없이 접근 가능합니다. EKS Deployment의 <code>livenessProbe</code> / <code>readinessProbe</code>에 바로 연결할 수 있으며, @nestjs/terminus가 응답 구조를 표준화합니다.</p>
+      </div>
+      <div class="test-steps">
+
+        <div class="test-step">
+          <div class="test-step-head">
+            <span class="test-step-label">GET /health/live  —  Liveness Probe</span>
+            <span class="verdict pass">✓ 200 OK</span>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <button class="term-copy" onclick="copyTerm(this)">copy</button>
+            </div>
+<pre class="term-pre"><span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-s</span> <span class="tu">http://localhost:3000/health/live</span> | python3 -m json.tool
+
+{
+    <span class="tk">"status"</span>:  <span class="tok">"ok"</span>,
+    <span class="tk">"info"</span>:    {},
+    <span class="tk">"error"</span>:   {},
+    <span class="tk">"details"</span>: {}
+}</pre>
+          </div>
+        </div>
+
+        <div class="test-step">
+          <div class="test-step-head">
+            <span class="test-step-label">GET /health/ready  —  Readiness Probe</span>
+            <span class="verdict pass">✓ 200 OK</span>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <button class="term-copy" onclick="copyTerm(this)">copy</button>
+            </div>
+<pre class="term-pre"><span class="tp">$</span> <span class="tc">curl</span> <span class="tf">-s</span> <span class="tu">http://localhost:3000/health/ready</span> | python3 -m json.tool
+
+{
+    <span class="tk">"status"</span>:  <span class="tok">"ok"</span>,
+    <span class="tk">"info"</span>:    {},
+    <span class="tk">"error"</span>:   {},
+    <span class="tk">"details"</span>: {}
+}</pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </article>
+
+  <!-- ─────────────────────────────────────────── -->
+  <!-- S07: 설정 기반 라우팅 -->
+  <!-- ─────────────────────────────────────────── -->
+  <article id="s07" class="scenario" style="--cat-border: var(--cat-config-border); --cat-badge-bg: var(--cat-config-badge-bg); --cat-badge-text: var(--cat-config-badge-text);">
+    <div class="sc-head">
+      <span class="sc-badge">07 · 설정</span>
+      <div class="sc-title-group">
+        <h2 class="sc-title">YAML 선언형 라우팅 · 운영 전환 전략</h2>
+        <p class="sc-sub">routes.yaml → EKS ConfigMap, JWT_SECRET → JWKS_URI로의 운영 전환 경로를 설명합니다</p>
+      </div>
+    </div>
+    <div class="sc-body">
+      <div class="arch-note">
+        <div class="arch-note-label">아키텍트 포인트</div>
+        <p>라우팅 규칙은 코드 변경 없이 YAML로 관리됩니다. EKS 배포 시 이 파일을 ConfigMap으로 마운트하면 됩니다. 인증 방식 전환도 환경변수 하나만 바꾸면 됩니다.</p>
+      </div>
+      <div class="test-steps">
+
+        <div class="test-step">
+          <div class="test-step-head">
+            <span class="test-step-label">현재 routes.yaml 내용</span>
+            <span class="verdict info">ℹ 설정 파일</span>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <span class="term-file">config/routes.yaml</span>
+              <button class="term-copy" onclick="copyTerm(this)">copy</button>
+            </div>
+<pre class="term-pre"><span class="tp">$</span> <span class="tc">cat</span> config/routes.yaml
+
+routes:
+  - path:   /auth
+    target: http://auth-service:4001
+    <span class="tok">public: true</span>     <span class="tm"># 인증 없이 접근 가능</span>
+  - path:   /core
+    target: http://core-service:4002
+  - path:   /platform
+    target: http://platform-service:4003
+  - path:   /support
+    target: http://support-service:4004</pre>
+          </div>
+        </div>
+
+        <div class="test-step">
+          <div class="test-step-head">
+            <span class="test-step-label">로컬 → 운영 환경변수 전환 예시</span>
+            <span class="verdict info">ℹ 전환 경로</span>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <span class="term-file">.env  →  EKS Secret</span>
+              <button class="term-copy" onclick="copyTerm(this)">copy</button>
+            </div>
+<pre class="term-pre"><span class="tm"># 로컬 개발 — HS256 시크릿 직접 사용</span>
+JWT_SECRET=eco2-local-dev-secret
+
+<span class="tm"># 운영 (Keycloak JWKS) — 이 변수 하나로 전략 전환</span>
+JWKS_URI=https://keycloak.eco2.io/realms/eco2/protocol/openid-connect/certs
+
+<span class="tm"># EKS ConfigMap에 routes.yaml 마운트</span>
+<span class="tm"># kubectl create configmap gateway-routes --from-file=config/routes.yaml</span></pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </article>
+
+  <!-- ── Summary ── -->
+  <section class="summary" aria-labelledby="summary-title">
+    <h2 id="summary-title" class="summary-title">시연 완료 체크리스트</h2>
+    <div class="summary-grid">
+      <div class="summary-item">
+        <span class="sum-check">✓</span>
+        <div>
+          <strong>단일 진입점 라우팅</strong>
+          :3000 하나로 4개 서비스 접근
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="sum-check">✓</span>
+        <div>
+          <strong>JWT Guard (public / protected)</strong>
+          routes.yaml public 설정 + Bearer 검증
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="sum-check">✓</span>
+        <div>
+          <strong>위조·만료 토큰 차단</strong>
+          서명 불일치 / exp 만료 모두 401
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="sum-check">✓</span>
+        <div>
+          <strong>X-Request-ID 전파</strong>
+          헤더와 body UUID 일치, 분산 추적 가능
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="sum-check">✓</span>
+        <div>
+          <strong>통일된 에러 응답</strong>
+          404 · 401 모두 동일 JSON 스키마
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="sum-check">✓</span>
+        <div>
+          <strong>EKS Probe 엔드포인트</strong>
+          /health/live + /health/ready 인증 없이 응답
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="sum-check">✓</span>
+        <div>
+          <strong>선언형 라우팅 설정</strong>
+          YAML → ConfigMap 전환 경로 명확
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="sum-check">✓</span>
+        <div>
+          <strong>Keycloak 연동 전환</strong>
+          JWKS_URI 환경변수 하나로 전환
+        </div>
+      </div>
+    </div>
+
+    <div class="qa-section">
+      <div class="qa-title">예상 Q&amp;A</div>
+      <div class="qa-list">
+        <div class="qa-item">
+          <span class="qa-q">Circuit Breaker는?</span>
+          <span class="qa-a">opossum 라이브러리로 서비스별 래핑 가능. 또는 Istio 사이드카에 위임하면 코드 변경 없이 인프라 수준 적용.</span>
+        </div>
+        <div class="qa-item">
+          <span class="qa-q">SCG 대비 처리량은?</span>
+          <span class="qa-a">Node.js 싱글 스레드 한계는 있으나, 게이트웨이는 I/O 바운드 작업이 대부분이라 실질적 차이 미미. 필요 시 클러스터 모드(PM2) 또는 HPA로 보완.</span>
+        </div>
+        <div class="qa-item">
+          <span class="qa-q">Java 팀이 유지보수 가능한가?</span>
+          <span class="qa-a">전 서비스가 NestJS 예정이므로 TypeScript 역량이 팀 공통. Gateway 코드가 다른 서비스와 동일한 언어·패턴.</span>
+        </div>
+        <div class="qa-item">
+          <span class="qa-q">Rate Limiting은?</span>
+          <span class="qa-a">@nestjs/throttler가 이미 패키지에 포함. Redis 백엔드로 다중 Pod 환경에서도 전역 제한 가능.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  function copyTerm(btn) {
+    const pre = btn.closest('.terminal').querySelector('.term-pre');
+    const text = pre.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'copied';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'copy';
+        btn.classList.remove('copied');
+      }, 1800);
+    });
+  }
+</script>
